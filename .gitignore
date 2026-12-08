@@ -1,0 +1,28 @@
+# deps / build
+node_modules/
+.venv/
+dist/
+__pycache__/
+*.pyc
+
+# secrets & personal data (SMTP password, Kakao keys/tokens live here)
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+
+# local dev notes
+notes/
+*.local.md
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# art scratch (previews and the unused airliner sprite)
+art/*check*.png
+art/plane_*
+art/draw_plane.py

@@ -1,0 +1,18 @@
+services:
+  tracker:
+    build: .
+    ports: ["8787:8000"]
+    env_file: [.env]
+    volumes: [tracker-data:/data]
+    restart: unless-stopped
+    environment:
+      BROWSER_CDP: http://browser:9223
+  browser:
+    build: ./browser
+    ports: ["127.0.0.1:8788:6080"]   # noVNC viewer, embedded by the app; localhost only (no VNC password)
+    volumes: [browser-data:/data]
+    shm_size: 1gb
+    restart: unless-stopped
+volumes:
+  tracker-data:
+  browser-data:
