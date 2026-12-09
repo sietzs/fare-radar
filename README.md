@@ -2,7 +2,7 @@
 
 항공권 조건을 한 번 정해두면 실시간 가격을 바로 보여주고, 원하는 금액까지 내려오면 이메일·카카오톡으로 알려주는 셀프호스팅 최저가 추적기.
 
-![청주 → 나고야 검색 결과](docs/screenshot.png)
+![인천 → 오사카 간사이 검색 결과](docs/screenshot.png)
 
 ## 기능
 
@@ -15,7 +15,7 @@
 - **알림 추적**: '알림 받기'를 켜면 같은 조건을 백엔드가 주기적으로(1분~6시간) 확인
   - 목표 범위에 들어오면 이메일 / 카카오톡 "나에게 보내기"로 발송
   - 같은 가격은 24시간에 한 번, 더 내려가면 즉시 재알림
-- **배경**: Canvas 2D 픽셀 월드 위를 sprite-stacking 전투기가 3D 원근·뱅크·피치로 비행 (three.js 없음)
+- **배경**: 블록 여객기를 뒤에서 따라가는 3인칭 시점으로, 부루마블식 링 보드(40칸)를 돌며 나라별 랜드마크(콜로세움·에펠탑·하버브리지·예수상·타지마할 등 17곳)를 지나감. 높이맵 복셀 렌더러를 Canvas 2D로 직접 구현해 Web Worker에서 그림 (WebGL·three.js 없음)
 
 ## 실행
 
@@ -55,9 +55,8 @@ backend/    FastAPI + SQLite, 앱 내부 스케줄러(20초 tick)
   browser.py    내장 브라우저를 CDP로 이동·판매처 읽기
   notify.py     SMTP, 카카오 OAuth·메시지
   test_core.py  자체 검사 (python test_core.py → ok)
-frontend/   React + Vite. Sky.jsx가 픽셀 배경
+frontend/   React + Vite. 배경: skyWorld.js(월드·랜드마크) → skyWorker.js(렌더러, Worker) → Sky.jsx
 browser/    Chromium + Xvfb + x11vnc + noVNC 컨테이너
-art/        draw_fighter.py → 4면도 → sprite-stacking 슬라이스(frontend/public/fighter.png)
 ```
 
 ## 한계

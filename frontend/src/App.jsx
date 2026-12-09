@@ -159,7 +159,7 @@ export default function App() {
         <main className={`grid ${(alertOn || watches.length) && rightTab !== 'booking' ? '' : 'searching'} ${rightTab === 'booking' ? 'booking-mode' : ''}`}>
           <form className="panel form" onSubmit={submit} noValidate>
             <div className="panel-head">
-              <h2>항공권 검색</h2>
+              <h2><span className="mfd-id">MFD 1</span>항공권 검색</h2>
               <span className="tag">{alertOn ? 'SEARCH + TRACK' : 'LIVE SEARCH'}</span>
             </div>
             <div className="panel-body">
@@ -245,6 +245,12 @@ export default function App() {
               </button>
             </div>
           </form>
+
+          <div className="hud-view" aria-hidden="true">
+            <div className="frame" />
+            <div className="tape" />
+            <div className="cap"><span className="rec">Chase cam</span><span>Fare Radar World Tour</span></div>
+          </div>
 
           <section className="panel watch-panel">
             <div className="panel-head">

@@ -31,27 +31,33 @@ button, input, select { font: inherit; color: inherit; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
 .sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; }
+.sky-place {
+  position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 0; pointer-events: none;
+  display: flex; gap: 10px; align-items: baseline; padding: 6px 12px; background: var(--hud); clip-path: var(--step);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim);
+}
+.sky-place b { font-family: var(--pixel); font-size: 13px; letter-spacing: 0.04em; color: var(--txt); }
 
 /* ---------- full-viewport layout: no holes, panels scroll inside ---------- */
 .page {
   position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column;
-  padding: 18px max(20px, 3vw) 22px; gap: 16px; max-width: 1720px; margin: 0 auto;
+  padding: 18px max(20px, 2vw) 22px; gap: 16px;
   transition: max-width .25s ease;
 }
 .grid {
   flex: 1; min-height: 0; display: grid; gap: 18px;
-  grid-template-columns: minmax(440px, 1fr) minmax(460px, 1.1fr);
+  grid-template-columns: minmax(400px, 1fr) minmax(0, 1.1fr) minmax(420px, 1fr);   /* the empty middle shows the plane */
   transition: grid-template-columns .25s ease;
   grid-template-rows: minmax(0, 1fr) minmax(150px, 32%);
-  grid-template-areas: 'form watch' 'form log';
+  grid-template-areas: 'form view watch' 'form view log';
 }
 .form { grid-area: form; }
 .watch-panel { grid-area: watch; }
 .log-panel { grid-area: log; }
-.grid.searching { grid-template-areas: 'form watch' 'form watch'; }
+.grid.searching { grid-template-areas: 'form view watch' 'form view watch'; }
+.grid.booking-mode .hud-view { display: none; }
 .grid.searching .log-panel { display: none; }
-.grid.booking-mode { grid-template-columns: minmax(420px, 0.75fr) minmax(620px, 1.6fr); }
-.page:has(.booking-mode) { max-width: 1880px; }   /* the live browser needs the room */
+.grid.booking-mode { grid-template-columns: minmax(420px, 0.75fr) 0 minmax(620px, 1.6fr); column-gap: 9px; }   /* the live browser needs the room */
 
 /* form sections flow into 2 columns when there is room (fewer scrolls on wide screens) */
 .form .panel-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 26px; grid-auto-flow: row dense; align-content: start; }
@@ -74,6 +80,7 @@ button, input, select { font: inherit; color: inherit; }
   html, body, #root { height: auto; }
   .page { height: auto; min-height: 100vh; }
   .grid { display: flex; flex-direction: column; }
+  .hud-view { display: none; }
   .panel { max-height: none; }
   .panel-body { overflow: visible !important; }
   .hide-sm { display: none; }
@@ -84,9 +91,8 @@ button, input, select { font: inherit; color: inherit; }
 .hud-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .hud {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-  background: rgba(14, 30, 58, 0.42); color: var(--txt); padding: 8px 12px; border-radius: 999px;
+  background: rgba(12, 26, 50, 0.72); color: var(--txt); padding: 8px 12px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(14px) saturate(1.6);
 }
 .hud b { color: #fff; font-weight: 400; }
 .hud.brand { font-family: var(--pixel); font-size: 13px; letter-spacing: 0.08em; text-transform: none; padding: 7px 12px; }
@@ -96,14 +102,53 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- panels ---------- */
 .panel {
-  position: relative; min-height: 0; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
-  /* liquid glass: tinted, blurred, saturated backdrop + specular rim so the sky reads through */
-  background: linear-gradient(150deg, rgba(28, 52, 96, 0.58) 0%, rgba(12, 26, 52, 0.66) 55%, rgba(8, 18, 38, 0.72) 100%);
-  backdrop-filter: blur(22px) saturate(1.7) brightness(0.92);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-              inset 0 0 40px rgba(127, 211, 255, 0.06), 0 24px 60px rgba(2, 12, 32, 0.38);
+  position: relative; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+  /* an avionics display: a dark bezel round a tinted screen. No backdrop blur: blurring a background
+     that changes every frame is what made scrolling and the animation stutter. */
+  background: linear-gradient(160deg, rgba(16, 34, 66, 0.8) 0%, rgba(8, 20, 42, 0.86) 60%, rgba(6, 14, 30, 0.9) 100%);
+  border: 1px solid rgba(160, 205, 255, 0.22);
+  box-shadow: 0 0 0 5px rgba(14, 18, 28, 0.66), 0 0 0 6px rgba(255, 255, 255, 0.07),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 50px rgba(127, 211, 255, 0.05), 0 22px 50px rgba(2, 12, 32, 0.4);
 }
+.panel::after {   /* HUD corner marks on the screen */
+  content: ''; position: absolute; inset: 7px; pointer-events: none; z-index: 2; opacity: 0.55;
+  --c: var(--accent); --l: 14px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1px, linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--l);
+  background-repeat: no-repeat;
+}
+.mfd-id { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--green); margin-right: 10px; }
+.mfd-id::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--green); box-shadow: 0 0 6px var(--green); vertical-align: 1px; }
+
+/* ---------- the middle: an external camera view, framed like a HUD ---------- */
+.hud-view { grid-area: view; position: relative; pointer-events: none; min-width: 0; }
+.hud-view .frame {
+  position: absolute; inset: 6% 8% 10%; --c: rgba(190, 235, 255, 0.75); --l: 26px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px var(--l);
+  background-repeat: no-repeat; filter: drop-shadow(0 0 2px rgba(6, 20, 40, 0.6));
+}
+.hud-view .tape {   /* heading tape along the top of the frame */
+  position: absolute; top: calc(6% + 12px); left: 30%; right: 30%; height: 9px;
+  background: repeating-linear-gradient(90deg, rgba(190, 235, 255, 0.7) 0 1px, transparent 1px 12px) bottom / 100% 5px no-repeat,
+              repeating-linear-gradient(90deg, rgba(190, 235, 255, 0.9) 0 1px, transparent 1px 60px) bottom / 100% 9px no-repeat;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+.hud-view .tape::after { content: ''; position: absolute; left: 50%; top: 12px; border: 5px solid transparent; border-bottom-color: var(--amber); transform: translateX(-50%); }
+.hud-view .cap {
+  position: absolute; left: 8%; right: 8%; bottom: calc(10% - 26px); display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(225, 242, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(4, 14, 30, 0.8);
+}
+.hud-view .cap .rec::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--red); animation: blink 1.6s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
 .panel::before {   /* soft highlight sweeping across the top-left, like light hitting the glass */
   content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
@@ -336,7 +381,6 @@ input[type='date'], input[type='time'] { font-family: var(--mono); letter-spacin
 .f-act .btn { height: 32px; padding: 0 12px; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
 @media (min-width: 1700px) {
   .flights li { padding: 8px 14px; }
-  .f-act { grid-auto-flow: column; }
 }
 @media (max-width: 1280px) {
   .flights li { grid-template-columns: 1fr auto; }
